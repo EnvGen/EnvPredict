@@ -177,13 +177,13 @@ layout(matrix(c(1,2,5,3,4,6), 2, 3, byrow = T))
 ix2 = c(4,2,3,1)
 par(mar = c(4,4,1,1))
 for (i in 1:length(ix2)) {
-  plot(num_samples, cor_matr[,ix2[i]], main = colnames(cor_matr)[ix2[i]], ylim = c(0,1), xlab = "Detected in no. samples", ylab = expression("F1-score", bg = group_colors[i], col = group_colors[i], pch = 21)
+  plot(num_samples, cor_matr[,ix2[i]], main = colnames(cor_matr)[ix2[i]], ylim = c(0,1), xlab = "Detected in no. samples", ylab = "F1-score", bg = group_colors[i], col = group_colors[i], pch = 21)
 }
 ix = which(num_samples > 50)
 par(mar = c(4,4,1,1))
 boxplot(
   cor_matr[ix,ix2[1]], cor_matr[ix,ix2[2]], cor_matr[ix,ix2[3]], cor_matr[ix,ix2[4]], 
-  names = colnames(cor_matr)[ix2], las = 3, ylab = expression("F1-score", col = group_colors, ylim = c(0,1) 
+  names = colnames(cor_matr)[ix2], las = 3, ylab = "F1-score", col = group_colors, ylim = c(0,1) 
 )
 par(mar = c(4,4,1,1))
 plot(cor_matr[ix,ix2[4]], cor_matr[ix,ix2[3]], xlim = c(0,1), ylim = c(0,1), xlab = colnames(cor_matr)[ix2[4]], ylab = colnames(cor_matr)[ix2[3]], col = group_colors[4], bg = group_colors[3], pch = 21)
@@ -270,13 +270,13 @@ layout(matrix(c(1,2,5,3,4,6), 2, 3, byrow = T))
 ix2 = c(4,2,3,1)
 par(mar = c(4,4,1,1))
 for (i in 1:length(ix2)) {
-  plot(num_samples, cor_matr[,ix2[i]], main = colnames(cor_matr)[ix2[i]], ylim = c(0,1), xlab = "Detected in no. samples", ylab = expression("F1-score", bg = group_colors[i], col = group_colors[i], pch = 21)
+  plot(num_samples, cor_matr[,ix2[i]], main = colnames(cor_matr)[ix2[i]], ylim = c(0,1), xlab = "Detected in no. samples", ylab = "F1-score", bg = group_colors[i], col = group_colors[i], pch = 21)
 }
 ix = which(num_samples > 50)
 par(mar = c(4,4,1,1))
 boxplot(
   cor_matr[ix,ix2[1]], cor_matr[ix,ix2[2]], cor_matr[ix,ix2[3]], cor_matr[ix,ix2[4]], 
-  names = colnames(cor_matr)[ix2], las = 3, ylab = expression("F1-score", col = group_colors, ylim = c(0, 1) 
+  names = colnames(cor_matr)[ix2], las = 3, ylab = "F1-score", col = group_colors, ylim = c(0, 1) 
 )
 par(mar = c(4,4,1,1))
 plot(cor_matr[ix,ix2[4]], cor_matr[ix,ix2[3]], xlim = c(0,1), ylim = c(0,1), xlab = colnames(cor_matr)[ix2[4]], ylab = colnames(cor_matr)[ix2[3]], col = group_colors[4], bg = group_colors[3], pch = 21)
