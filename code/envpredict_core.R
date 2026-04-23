@@ -513,6 +513,7 @@ responses_matrix_full = phys_chem
 # based on phyt_plan
 features_matrix_full_1 = phyt_plan
 features_matrix_full_2 = norm_asv_counts_16S
+features_matrix_full_3 = norm_asv_counts_18S
 these_sample = intersect(colnames(features_matrix_full_1), colnames(features_matrix_full_2))
 ix = match(these_sample, colnames(features_matrix_full_1))
 features_matrix_full_1 = features_matrix_full_1[, ix]
@@ -555,11 +556,11 @@ write.table(predicted_responses_matrix, paste(output_files_path, outfile_predict
 ncol(responses_matrix) # 328
 
 # based on 18S ASVs
-ix = match(these_sample, colnames(features_matrix_full_2))
-features_matrix_full_2 = features_matrix_full_2[, ix]
-features_matrix = extract_shared_samples(features_matrix_full_2, responses_matrix_full)$features_matrix
+ix = match(these_sample, colnames(features_matrix_full_3))
+features_matrix_full_3 = features_matrix_full_3[, ix]
+features_matrix = extract_shared_samples(features_matrix_full_3, responses_matrix_full)$features_matrix
 features_matrix = do_feature_selection(features_matrix, 0.1)
-responses_matrix = extract_shared_samples(features_matrix_full_2, responses_matrix_full)$responses_matrix
+responses_matrix = extract_shared_samples(features_matrix_full_3, responses_matrix_full)$responses_matrix
 features_matrix = do_feature_selection(features_matrix, 0.1)
 predicted_responses_matrix = run_randomforest(features_matrix, responses_matrix, 10, 10)
 outfile_actual = "18S-based_physchem_Actual.tsv"
@@ -590,6 +591,7 @@ write.table(predicted_responses_matrix, paste(output_files_path, outfile_predict
 # based on zoo_plan_genus
 features_matrix_full_1 = zoo_plan_genus
 features_matrix_full_2 = norm_asv_counts_16S
+features_matrix_full_3 = norm_asv_counts_18S
 these_sample = intersect(colnames(features_matrix_full_1), colnames(features_matrix_full_2))
 ix = match(these_sample, colnames(features_matrix_full_1))
 features_matrix_full_1 = features_matrix_full_1[, ix]
@@ -617,11 +619,11 @@ write.table(predicted_responses_matrix, paste(output_files_path, outfile_predict
 ncol(responses_matrix) # 241
 
 # based on 18S ASVs
-ix = match(these_sample, colnames(features_matrix_full_2))
-features_matrix_full_2 = features_matrix_full_2[, ix]
-features_matrix = extract_shared_samples(features_matrix_full_2, responses_matrix_full)$features_matrix
+ix = match(these_sample, colnames(features_matrix_full_3))
+features_matrix_full_3 = features_matrix_full_3[, ix]
+features_matrix = extract_shared_samples(features_matrix_full_3, responses_matrix_full)$features_matrix
 features_matrix = do_feature_selection(features_matrix, 0.1)
-responses_matrix = extract_shared_samples(features_matrix_full_2, responses_matrix_full)$responses_matrix
+responses_matrix = extract_shared_samples(features_matrix_full_3, responses_matrix_full)$responses_matrix
 features_matrix = do_feature_selection(features_matrix, 0.1)
 predicted_responses_matrix = run_randomforest(features_matrix, responses_matrix, 10, 10)
 outfile_actual = "18S-based_physchem_Actual.tsv"

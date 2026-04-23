@@ -87,7 +87,7 @@ for (res_fol in 1:2) {
   #layout(matrix(c(1,2,1,3), 2, 2, byrow = T))
   par(mar = c(3,7,4,2), xpd = T)
   #barplot(t(cor_matr[,]), beside = T, horiz = T, las = 1, legend = T, names.arg = sample_labels, cex.names = 0.8, args.legend = list(x = "top"))
-  barplot(t(cor_matr[,c(1,2,4)]), beside = T, horiz = T, las = 1, names.arg = sample_labels, cex.names = 0.8, xlab = "Pearson cor. (R)", col = rev(group_colors[c(res_fol,3, 4)]), xlim = c(0,1))
+  barplot(t(cor_matr[,c(1,2,4)]), beside = T, horiz = T, las = 1, names.arg = sample_labels, cex.names = 0.8, xlab = "Coefficient of determination (R-squared)", col = rev(group_colors[c(res_fol,3, 4)]), xlim = c(0,1))
   
   legend("top", inset = c(0, -0.05),
          legend = colnames(cor_matr)[c(1,2,4)],
@@ -100,8 +100,8 @@ for (res_fol in 1:2) {
   boxplot(cor_matr[,1], cor_matr[,2], cor_matr[,3],  names = colnames(cor_matr)[c(1:2,4)], ylim = c(0, 1), col = rev(group_colors[c(res_fol,3, 4)]),
           angle = 45)
   par(mar = c(4,4,2,2))
-  plot(cor_matr[,1], cor_matr[,4], xlim = c(0,1), ylim = c(0,1), xlab = paste(colnames(cor_matr)[1:2], collapse = "    " ), ylab = colnames(cor_matr)[3], col  = adjustcolor(group_colors[res_fol], alpha.f = 0.5), bg = adjustcolor(group_colors[4], alpha.f = 0.5), alpha = 0.5, pch = 21)
-  points(cor_matr[,2], cor_matr[,4], col  = adjustcolor(group_colors[res_fol], alpha.f = 0.5), bg = adjustcolor(group_colors[3], alpha.f = 0.5), alpha = 0.5, pch = 21)
+  plot(cor_matr[,1], cor_matr[,4], xlim = c(0,1), ylim = c(0,1), xlab = paste(colnames(cor_matr)[1:2], collapse = "    " ), ylab = colnames(cor_matr)[3], col = adjustcolor(group_colors[4], alpha.f = 0.5), alpha = 0.5, pch = 1)
+  points(cor_matr[,2], cor_matr[,4], col  = adjustcolor(group_colors[3], alpha.f = 0.5), alpha = 0.5, pch = 5)
   lines(c(0,1), c(0,1))
   print(colnames(cor_matr)[3])
   print(wilcox.test(cor_matr[,1], cor_matr[,2], paired = T))
