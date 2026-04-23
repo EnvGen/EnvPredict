@@ -407,6 +407,30 @@ make_scatterplots_actual_vs_predicted <- function(responses_matrix, predicted_re
 #########################################
 ### Running predictions used in paper ###
 
+## Plot Salinity vs alkalinity
+## Modified from https://www.geeksforgeeks.org/r-language/how-to-plot-the-linear-regression-in-r/
+
+df_phys_chem = as.data.frame(t(phys_chem))
+
+model <- lm(Alkalinity ~ Salinity, data = df_phys_chem)
+r_squared <- summary(model)$r.squared
+
+plot(df_phys_chem$Salinity, df_phys_chem$Alkalinity, col = "blue",
+     main = "Salinity vs Alkalinity, regression",
+     xlab = "Salinity", ylab = "Alkalinity", cex = 0.8, pch = 1)
+abline(model, col = "black", lwd = 1)
+
+# Calculate and plot confidence intervals
+newx <- seq(min(na.omit(df_phys_chem$Salinity)), max(na.omit(df_phys_chem$Salinity)), length.out = 100)
+pred <- predict(model, newdata = data.frame(Salinity = newx), interval = "confidence")
+polygon(c(newx, rev(newx)), c(pred[, "lwr"], rev(pred[, "upr"])),
+        col = rgb(0.7, 0.7, 0.7, 0.5), border = NA)
+
+# Add R-squared text
+text(x = par("usr")[1] + 0.05 * diff(par("usr")[1:2]),
+     y = par("usr")[4] - 0.05 * diff(par("usr")[3:4]),
+     labels = paste0("R² = ", round(r_squared, 3)), pos = 4, cex = 1.2)
+
 ## 1. Running physiochem predictions on seq files for different taxonomic levels, using XGboost
 # 18S levels: Domain	Supergroup	Division	Subdivision	Class	Order	Family	Genus	Species
 # 16S levels: Domain	Phylum	Class	Order	Family Genus	Species
@@ -530,6 +554,20 @@ outfile_predicted = "16S-based_physchem_Predictions.tsv"
 write.table(predicted_responses_matrix, paste(output_files_path, outfile_predicted, sep = "/"), sep="\t")
 ncol(responses_matrix) # 328
 
+# based on 18S ASVs
+ix = match(these_sample, colnames(features_matrix_full_2))
+features_matrix_full_2 = features_matrix_full_2[, ix]
+features_matrix = extract_shared_samples(features_matrix_full_2, responses_matrix_full)$features_matrix
+features_matrix = do_feature_selection(features_matrix, 0.1)
+responses_matrix = extract_shared_samples(features_matrix_full_2, responses_matrix_full)$responses_matrix
+features_matrix = do_feature_selection(features_matrix, 0.1)
+predicted_responses_matrix = run_randomforest(features_matrix, responses_matrix, 10, 10)
+outfile_actual = "18S-based_physchem_Actual.tsv"
+write.table(responses_matrix, paste(output_files_path, outfile_actual, sep = "/"), sep="\t")
+outfile_predicted = "18S-based_physchem_Predictions.tsv"
+write.table(predicted_responses_matrix, paste(output_files_path, outfile_predicted, sep = "/"), sep="\t")
+ncol(responses_matrix) # 328
+
 ## 5. Running physiochem predictions on zooplankton (based on all and based on genera only) and on seq data, using the same set of samples
 output_files_path = "../output/physchem_based_on_seqdata_or_zooplan"
 if (!dir.exists(output_files_path)) { dir.create(output_files_path) }
@@ -575,6 +613,20 @@ predicted_responses_matrix = run_randomforest(features_matrix, responses_matrix,
 outfile_actual = "16S-based_physchem_Actual.tsv"
 write.table(responses_matrix, paste(output_files_path, outfile_actual, sep = "/"), sep="\t")
 outfile_predicted = "16S-based_physchem_Predictions.tsv"
+write.table(predicted_responses_matrix, paste(output_files_path, outfile_predicted, sep = "/"), sep="\t")
+ncol(responses_matrix) # 241
+
+# based on 18S ASVs
+ix = match(these_sample, colnames(features_matrix_full_2))
+features_matrix_full_2 = features_matrix_full_2[, ix]
+features_matrix = extract_shared_samples(features_matrix_full_2, responses_matrix_full)$features_matrix
+features_matrix = do_feature_selection(features_matrix, 0.1)
+responses_matrix = extract_shared_samples(features_matrix_full_2, responses_matrix_full)$responses_matrix
+features_matrix = do_feature_selection(features_matrix, 0.1)
+predicted_responses_matrix = run_randomforest(features_matrix, responses_matrix, 10, 10)
+outfile_actual = "18S-based_physchem_Actual.tsv"
+write.table(responses_matrix, paste(output_files_path, outfile_actual, sep = "/"), sep="\t")
+outfile_predicted = "18S-based_physchem_Predictions.tsv"
 write.table(predicted_responses_matrix, paste(output_files_path, outfile_predicted, sep = "/"), sep="\t")
 ncol(responses_matrix) # 241
 
@@ -831,3 +883,4 @@ outfile_actual = "norm_asv_counts_16S_phys_chem_2015_2017_both_years_Actual.tsv"
 write.table(responses_matrix, paste(output_files_path, outfile_actual, sep = "/"), sep="\t")
 outfile_predicted = "norm_asv_counts_16S_phys_chem_2015_2017_both_years_Predictions.tsv"
 write.table(predicted_responses_matrix, paste(output_files_path, outfile_predicted, sep = "/"), sep="\t")
+

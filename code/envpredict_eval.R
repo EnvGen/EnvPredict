@@ -41,10 +41,10 @@ if (!dir.exists(plot_folder)){
   dir.create(plot_folder)
 }
 
-group_colors <- c('#018571', '#a6611a', '#ffffb2')
-names(group_colors) <- c('Phytoplankton', 'Zooplankton', '16S')
+group_colors <- c('#018571', '#a6611a','#fe9929', '#ffffb2')
+names(group_colors) <- c('Phytoplankton', 'Zooplankton', '18S', '16S')
 
-pdf(paste0(plot_folder, "16S_vs_zooplankton_vs_phytoplankton.pdf"),
+pdf(paste0(plot_folder, "16S_18S_vs_zooplankton_vs_phytoplankton.pdf"),
     width = 8*0.8, height = 10*0.8)
 
 layout(matrix(c(1,1,1,1,4,4,4,4,2,3,5,6), 4, 3, byrow = F))
@@ -73,11 +73,11 @@ for (res_fol in 1:2) {
     }
   }
   if(res_fol == 1){
-    cor_matr = cor_matr[,c("16S","phytoplan_genus","phytoplan")]
-    colnames(cor_matr) = c("16S", "Phytoplankton_genus", "Phytoplankton")
+    cor_matr = cor_matr[,c("16S","18S","phytoplan_genus","phytoplan")]
+    colnames(cor_matr) = c("16S","18S", "Phytoplankton_genus", "Phytoplankton")
   }else{
-    cor_matr = cor_matr[,c("16S","zooplan_genus","zooplan")]
-    colnames(cor_matr) = c("16S", "Zooplankton_genus", "Zooplankton")
+    cor_matr = cor_matr[,c("16S","18S","zooplan_genus","zooplan")]
+    colnames(cor_matr) = c("16S","18S", "Zooplankton_genus", "Zooplankton")
   }
   
   cor_matr = cor_matr[-c(1:7),]
@@ -87,24 +87,26 @@ for (res_fol in 1:2) {
   #layout(matrix(c(1,2,1,3), 2, 2, byrow = T))
   par(mar = c(3,7,4,2), xpd = T)
   #barplot(t(cor_matr[,]), beside = T, horiz = T, las = 1, legend = T, names.arg = sample_labels, cex.names = 0.8, args.legend = list(x = "top"))
-  barplot(t(cor_matr[,c(1,3)]), beside = T, horiz = T, las = 1, names.arg = sample_labels, cex.names = 0.8, xlab = "Pearson cor. (R)", col = rev(group_colors[c(res_fol,3)]), xlim = c(0,1))
+  barplot(t(cor_matr[,c(1,2,4)]), beside = T, horiz = T, las = 1, names.arg = sample_labels, cex.names = 0.8, xlab = "Pearson cor. (R)", col = rev(group_colors[c(res_fol,3, 4)]), xlim = c(0,1))
   
   legend("top", inset = c(0, -0.05),
-         legend = colnames(cor_matr)[c(1,3)],
-         fill = rev(group_colors[c(res_fol,3)]),
+         legend = colnames(cor_matr)[c(1,2,4)],
+         fill = rev(group_colors[c(res_fol,3,4)]),
          title = "Model trained on:")
   
   par(mar = c(2,4,2,2))
   
   #boxplot(cor_matr[,1], cor_matr[,2], cor_matr[,3],  names = colnames(cor_matr), las = 2, ylim = c(0.2, 1))
-  boxplot(cor_matr[,1], cor_matr[,3],  names = colnames(cor_matr)[c(1,3)], ylim = c(0, 1), col = rev(group_colors[c(res_fol,3)]),
+  boxplot(cor_matr[,1], cor_matr[,2], cor_matr[,3],  names = colnames(cor_matr)[c(1:2,4)], ylim = c(0, 1), col = rev(group_colors[c(res_fol,3, 4)]),
           angle = 45)
   par(mar = c(4,4,2,2))
-  plot(cor_matr[,1], cor_matr[,3], xlim = c(0,1), ylim = c(0,1), xlab = colnames(cor_matr)[1], ylab = colnames(cor_matr)[3], col  = group_colors[res_fol], bg = group_colors[3], alpha = 0.5, pch = 21)
+  plot(cor_matr[,1], cor_matr[,4], xlim = c(0,1), ylim = c(0,1), xlab = paste(colnames(cor_matr)[1:2], collapse = "    " ), ylab = colnames(cor_matr)[3], col  = adjustcolor(group_colors[res_fol], alpha.f = 0.5), bg = adjustcolor(group_colors[4], alpha.f = 0.5), alpha = 0.5, pch = 21)
+  points(cor_matr[,2], cor_matr[,4], col  = adjustcolor(group_colors[res_fol], alpha.f = 0.5), bg = adjustcolor(group_colors[3], alpha.f = 0.5), alpha = 0.5, pch = 21)
   lines(c(0,1), c(0,1))
   print(colnames(cor_matr)[3])
   print(wilcox.test(cor_matr[,1], cor_matr[,2], paired = T))
-  print(wilcox.test(cor_matr[,1], cor_matr[,3], paired = T))
+  print(wilcox.test(cor_matr[,2], cor_matr[,4], paired = T))
+  print(wilcox.test(cor_matr[,1], cor_matr[,4], paired = T))
 }
 
 dev.off()
@@ -299,77 +301,77 @@ median(cor_matr[ix,2:4])
 median(cor_matr[ix,1])
 
 
-### 4. ML Physchem predictions from either 18S-ASVs or plankton microscopy ###
-
-plot_folder = '../plots/plots_microscopy/'
-if (!dir.exists(plot_folder)){
-  dir.create(plot_folder)
-}
-
-group_colors <- c('#018571', '#a6611a', '#ffffb2')
-names(group_colors) <- c('Phytoplankton', 'Zooplankton', '18S')
-
-pdf(paste0(plot_folder, "18S_vs_zooplankton_vs_phytoplankton.pdf"),
-    width = 8*0.8, height = 10*0.8)
-
-layout(matrix(c(1,1,1,1,4,4,4,4,2,3,5,6), 4, 3, byrow = F))
-results_folders = c() 
-results_folders[1] = "../output/physchem_based_on_seqdata_or_phytoplan_18S"
-results_folders[2] = "../output/physchem_based_on_seqdata_or_zooplan_18S"
-for (res_fol in 1:2) {
-  results_folder = results_folders[res_fol]
-  prediction_files = list.files(results_folder, pattern = "Predictions.tsv")
-  observation_files = gsub("Predictions", "Actual", prediction_files)
-  pred_matr = read.delim(paste(results_folder, prediction_files[1], sep = "/"), row.names = 1)
-  cor_matr = matrix(nrow = nrow(pred_matr), ncol = length(prediction_files))
-  colnames(cor_matr) = gsub("_Predictions.tsv","", prediction_files)
-  colnames(cor_matr) = gsub("-based_physchem","", colnames(cor_matr))
-  rownames(cor_matr) = rownames(pred_matr)
-  num_samples = c()
-  for (i in 1:length(prediction_files)) {
-    pred_matr = as.matrix(read.delim(paste(results_folder, prediction_files[i], sep = "/"), row.names = 1))
-    obs_matr = as.matrix(read.delim(paste(results_folder, observation_files[i], sep = "/"), row.names = 1))
-    
-    for (j in 1:nrow(pred_matr)) {
-      cor_matr[j,i] = rsquared(pred_matr[j,], obs_matr[j,])
-      #cor_matr[j,i] = (cor_matr[j,i])^2 # r-squared
-      cor_matr[j,i] = round(cor_matr[j,i], 3)
-      num_samples[j] = length(which(!is.na(obs_matr[j,])))
-    }
-  }
-  if(res_fol == 1){
-    cor_matr = cor_matr[,c("18S","phytoplan_genus","phytoplan")]
-    colnames(cor_matr) = c("18S", "Phytoplankton_genus", "Phytoplankton")
-  }else{
-    cor_matr = cor_matr[,c("18S","zooplan_genus","zooplan")]
-    colnames(cor_matr) = c("18S", "Zooplankton_genus", "Zooplankton")
-  }
-  
-  cor_matr = cor_matr[-c(1:7),]
-  num_samples = num_samples[-c(1:7)]
-  sample_labels = paste(rownames(cor_matr), " [", num_samples, "]", sep = "") 
-  #pheatmap(cor_matr, cluster_cols = F, cluster_rows = F, labels_row = sample_labels)
-  #layout(matrix(c(1,2,1,3), 2, 2, byrow = T))
-  par(mar = c(3,7,4,2), xpd = T)
-  #barplot(t(cor_matr[,]), beside = T, horiz = T, las = 1, legend = T, names.arg = sample_labels, cex.names = 0.8, args.legend = list(x = "top"))
-  barplot(t(cor_matr[,c(1,3)]), beside = T, horiz = T, las = 1, names.arg = sample_labels, cex.names = 0.8, xlab = "Pearson cor. (R)", col = rev(group_colors[c(res_fol,3)]), xlim = c(0,1))
-  
-  legend("top", inset = c(0, -0.05),
-         legend = colnames(cor_matr)[c(1,3)],
-         fill = rev(group_colors[c(res_fol,3)]),
-         title = "Model trained on:")
-  
-  par(mar = c(2,4,2,2))
-  
-  #boxplot(cor_matr[,1], cor_matr[,2], cor_matr[,3],  names = colnames(cor_matr), las = 2, ylim = c(0.2, 1))
-  boxplot(cor_matr[,1], cor_matr[,3],  names = colnames(cor_matr)[c(1,3)], ylim = c(0, 1), col = rev(group_colors[c(res_fol,3)]),
-          angle = 45)
-  par(mar = c(4,4,2,2))
-  plot(cor_matr[,1], cor_matr[,3], xlim = c(0,1), ylim = c(0,1), xlab = colnames(cor_matr)[1], ylab = colnames(cor_matr)[3], col  = group_colors[res_fol], bg = group_colors[3], alpha = 0.5, pch = 21)
-  lines(c(0,1), c(0,1))
-  print(colnames(cor_matr)[3])
-  print(wilcox.test(cor_matr[,1], cor_matr[,2], paired = T))
-  print(wilcox.test(cor_matr[,1], cor_matr[,3], paired = T))
-}
-
-dev.off()
+# ### 4. ML Physchem predictions from either 18S-ASVs or plankton microscopy ###
+# 
+# plot_folder = '../plots/plots_microscopy/'
+# if (!dir.exists(plot_folder)){
+#   dir.create(plot_folder)
+# }
+# 
+# group_colors <- c('#018571', '#a6611a', '#ffffb2')
+# names(group_colors) <- c('Phytoplankton', 'Zooplankton', '18S')
+# 
+# pdf(paste0(plot_folder, "18S_vs_zooplankton_vs_phytoplankton.pdf"),
+#     width = 8*0.8, height = 10*0.8)
+# 
+# layout(matrix(c(1,1,1,1,4,4,4,4,2,3,5,6), 4, 3, byrow = F))
+# results_folders = c() 
+# results_folders[1] = "../output/physchem_based_on_seqdata_or_phytoplan_18S"
+# results_folders[2] = "../output/physchem_based_on_seqdata_or_zooplan_18S"
+# for (res_fol in 1:2) {
+#   results_folder = results_folders[res_fol]
+#   prediction_files = list.files(results_folder, pattern = "Predictions.tsv")
+#   observation_files = gsub("Predictions", "Actual", prediction_files)
+#   pred_matr = read.delim(paste(results_folder, prediction_files[1], sep = "/"), row.names = 1)
+#   cor_matr = matrix(nrow = nrow(pred_matr), ncol = length(prediction_files))
+#   colnames(cor_matr) = gsub("_Predictions.tsv","", prediction_files)
+#   colnames(cor_matr) = gsub("-based_physchem","", colnames(cor_matr))
+#   rownames(cor_matr) = rownames(pred_matr)
+#   num_samples = c()
+#   for (i in 1:length(prediction_files)) {
+#     pred_matr = as.matrix(read.delim(paste(results_folder, prediction_files[i], sep = "/"), row.names = 1))
+#     obs_matr = as.matrix(read.delim(paste(results_folder, observation_files[i], sep = "/"), row.names = 1))
+#     
+#     for (j in 1:nrow(pred_matr)) {
+#       cor_matr[j,i] = rsquared(pred_matr[j,], obs_matr[j,])
+#       #cor_matr[j,i] = (cor_matr[j,i])^2 # r-squared
+#       cor_matr[j,i] = round(cor_matr[j,i], 3)
+#       num_samples[j] = length(which(!is.na(obs_matr[j,])))
+#     }
+#   }
+#   if(res_fol == 1){
+#     cor_matr = cor_matr[,c("18S","phytoplan_genus","phytoplan")]
+#     colnames(cor_matr) = c("18S", "Phytoplankton_genus", "Phytoplankton")
+#   }else{
+#     cor_matr = cor_matr[,c("18S","zooplan_genus","zooplan")]
+#     colnames(cor_matr) = c("18S", "Zooplankton_genus", "Zooplankton")
+#   }
+#   
+#   cor_matr = cor_matr[-c(1:7),]
+#   num_samples = num_samples[-c(1:7)]
+#   sample_labels = paste(rownames(cor_matr), " [", num_samples, "]", sep = "") 
+#   #pheatmap(cor_matr, cluster_cols = F, cluster_rows = F, labels_row = sample_labels)
+#   #layout(matrix(c(1,2,1,3), 2, 2, byrow = T))
+#   par(mar = c(3,7,4,2), xpd = T)
+#   #barplot(t(cor_matr[,]), beside = T, horiz = T, las = 1, legend = T, names.arg = sample_labels, cex.names = 0.8, args.legend = list(x = "top"))
+#   barplot(t(cor_matr[,c(1,3)]), beside = T, horiz = T, las = 1, names.arg = sample_labels, cex.names = 0.8, xlab = "Pearson cor. (R)", col = rev(group_colors[c(res_fol,3, 4)]), xlim = c(0,1))
+#   
+#   legend("top", inset = c(0, -0.05),
+#          legend = colnames(cor_matr)[c(1:3)],
+#          fill = rev(group_colors[c(res_fol,3,4)]),
+#          title = "Model trained on:")
+#   
+#   par(mar = c(2,4,2,2))
+#   
+#   #boxplot(cor_matr[,1], cor_matr[,2], cor_matr[,3],  names = colnames(cor_matr), las = 2, ylim = c(0.2, 1))
+#   boxplot(cor_matr[,1], cor_matr[,2], cor_matr[,3],  names = colnames(cor_matr)[c(1:3)], ylim = c(0, 1), col = rev(group_colors[c(res_fol,3, 4)]),
+#           angle = 45)
+#   par(mar = c(4,4,2,2))
+#   plot(cor_matr[,1], cor_matr[,3], xlim = c(0,1), ylim = c(0,1), xlab = colnames(cor_matr)[1], ylab = colnames(cor_matr)[3], col  = group_colors[res_fol], bg = group_colors[3], alpha = 0.5, pch = 21)
+#   lines(c(0,1), c(0,1))
+#   print(colnames(cor_matr)[3])
+#   print(wilcox.test(cor_matr[,1], cor_matr[,2], paired = T))
+#   print(wilcox.test(cor_matr[,1], cor_matr[,3], paired = T))
+# }
+# 
+# dev.off()
